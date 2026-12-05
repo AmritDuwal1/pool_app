@@ -5,7 +5,6 @@ import 'package:go_router/go_router.dart';
 import '../config.dart';
 import '../core/brand.dart';
 import '../core/theme.dart';
-import '../core/widgets.dart';
 import '../state/providers.dart';
 
 class SplashScreen extends ConsumerStatefulWidget {
@@ -34,39 +33,48 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: AppBackground(
-        child: Center(
-          child: TweenAnimationBuilder<double>(
-            tween: Tween(begin: 0, end: 1),
-            duration: const Duration(milliseconds: 900),
-            curve: Curves.easeOutCubic,
-            builder: (context, v, child) => Opacity(
-              opacity: v,
-              child: Transform.translate(offset: Offset(0, 16 * (1 - v)), child: child),
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const BrandMark(size: 104),
-                const SizedBox(height: 16),
-                ShaderMask(
-                  shaderCallback: (r) => AppColors.goldGradient.createShader(r),
-                  child: Text(
-                    AppConfig.appName.toUpperCase(),
-                    style: const TextStyle(fontSize: 34, fontWeight: FontWeight.w900, letterSpacing: 6, color: Colors.white),
+      backgroundColor: AppColors.ink,
+      body: Stack(
+        children: [
+          // The native launch screen shows the same mark, same size, dead
+          // centre on the same ink: it stays put while the rest fades in.
+          const Positioned.fill(child: Center(child: BrandMark(size: 104))),
+          Positioned.fill(
+            child: TweenAnimationBuilder<double>(
+              tween: Tween(begin: 0, end: 1),
+              duration: const Duration(milliseconds: 700),
+              curve: Curves.easeOutCubic,
+              builder: (context, v, child) => Opacity(
+                opacity: v,
+                child: Transform.translate(offset: Offset(0, 10 * (1 - v)), child: child),
+              ),
+              child: Center(
+                child: Padding(
+                  padding: const EdgeInsets.only(top: 104 + 2 * 24),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      ShaderMask(
+                        shaderCallback: (r) => AppColors.goldGradient.createShader(r),
+                        child: Text(
+                          AppConfig.appName.toUpperCase(),
+                          style: const TextStyle(fontSize: 30, fontWeight: FontWeight.w900, letterSpacing: 6, color: Colors.white),
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      const Text(
+                        '8-BALL  ·  ONLINE',
+                        style: TextStyle(color: AppColors.textDim, letterSpacing: 4, fontWeight: FontWeight.w700),
+                      ),
+                      const SizedBox(height: 18),
+                      const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.4, color: AppColors.gold)),
+                    ],
                   ),
                 ),
-                const SizedBox(height: 4),
-                const Text(
-                  '8-BALL  ·  ONLINE',
-                  style: TextStyle(color: AppColors.textDim, letterSpacing: 4, fontWeight: FontWeight.w700),
-                ),
-                const SizedBox(height: 26),
-                const LoadingView(),
-              ],
+              ),
             ),
           ),
-        ),
+        ],
       ),
     );
   }

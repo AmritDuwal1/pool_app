@@ -12,10 +12,12 @@ class BrandMark extends StatelessWidget {
   final double size;
 
   @override
-  Widget build(BuildContext context) => CustomPaint(size: Size.square(size), painter: _BrandPainter());
+  Widget build(BuildContext context) => CustomPaint(size: Size.square(size), painter: BrandPainter());
 }
 
-class _BrandPainter extends CustomPainter {
+/// Paints the brand mark into a square; also renders the app icon and
+/// splash images (tool/render_branding_test.dart).
+class BrandPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final c = size.center(Offset.zero);
