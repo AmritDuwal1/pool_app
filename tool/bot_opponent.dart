@@ -16,7 +16,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:velvet_break/engine/engine.dart';
+import 'package:cuerift/engine/engine.dart';
 
 Future<void> main(List<String> args) async {
   final opts = <String, String>{};

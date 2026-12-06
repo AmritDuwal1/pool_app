@@ -1,4 +1,4 @@
-package com.velvetbreak.velvet_break
+package com.cuerift.app
 
 import io.flutter.embedding.android.FlutterActivity
 

@@ -57,8 +57,8 @@ final routerProvider = Provider<GoRouter>((ref) {
   return router;
 });
 
-class VelvetBreakApp extends ConsumerWidget {
-  const VelvetBreakApp({super.key});
+class CueRiftApp extends ConsumerWidget {
+  const CueRiftApp({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

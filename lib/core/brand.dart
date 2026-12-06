@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 
 import 'theme.dart';
 
-/// The Velvet Break emblem: a velvet disc inside a brass ring with a cue
+/// The CueRift emblem: a velvet disc inside a brass ring with a cue
 /// ball "breaking" through it.
 class BrandMark extends StatelessWidget {
   const BrandMark({super.key, this.size = 96});

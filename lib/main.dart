@@ -16,7 +16,7 @@ Future<void> main() async {
       overrides: [sharedPrefsProvider.overrideWithValue(prefs)],
       // Screens show their own retry buttons; don't hammer the server.
       retry: (retryCount, error) => null,
-      child: const VelvetBreakApp(),
+      child: const CueRiftApp(),
     ),
   );
 }

@@ -9,8 +9,8 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:velvet_break/core/brand.dart';
-import 'package:velvet_break/core/theme.dart';
+import 'package:cuerift/core/brand.dart';
+import 'package:cuerift/core/theme.dart';
 
 const _out = 'assets/branding';
 

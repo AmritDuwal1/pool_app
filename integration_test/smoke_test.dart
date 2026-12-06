@@ -8,12 +8,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
-import 'package:velvet_break/game/widgets/controls.dart';
-import 'package:velvet_break/main.dart' as app;
-import 'package:velvet_break/screens/leaderboard_screen.dart';
-import 'package:velvet_break/screens/profile_screen.dart';
-import 'package:velvet_break/screens/settings_screen.dart';
-import 'package:velvet_break/screens/shop_screen.dart';
+import 'package:cuerift/game/widgets/controls.dart';
+import 'package:cuerift/main.dart' as app;
+import 'package:cuerift/screens/leaderboard_screen.dart';
+import 'package:cuerift/screens/profile_screen.dart';
+import 'package:cuerift/screens/settings_screen.dart';
+import 'package:cuerift/screens/shop_screen.dart';
 
 import 'helpers.dart';
 

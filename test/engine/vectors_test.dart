@@ -4,7 +4,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:velvet_break/engine/engine.dart';
+import 'package:cuerift/engine/engine.dart';
 
 Map<String, dynamic> _load(String name) => jsonDecode(File('../shared/test_vectors/$name').readAsStringSync()) as Map<String, dynamic>;
 
