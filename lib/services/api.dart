@@ -128,6 +128,9 @@ class ApiClient {
 
   Future<Profile> me() => _call(() => _dio.get('me/'), (d) => Profile.fromJson(_map0(d)));
 
+  /// Permanently deletes the signed-in account (see /privacy).
+  Future<void> deleteMe() => _call(() => _dio.delete('me/', data: {'confirm': 'DELETE'}), (_) {});
+
   Future<Profile> updateMe(Map<String, dynamic> fields) => _call(() => _dio.patch('me/', data: fields), (d) => Profile.fromJson(_map0(d)));
 
   // --------------------------------------------------------------- economy

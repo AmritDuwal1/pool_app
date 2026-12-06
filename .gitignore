@@ -46,3 +46,6 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+
+# Store asset captures and output (tool/store/make_store_assets.sh)
+/store/

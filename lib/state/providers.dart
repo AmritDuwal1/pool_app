@@ -115,6 +115,15 @@ class AuthController extends Notifier<AuthState> {
     await _store.clearGuest();
   }
 
+  /// Deletes the account on the server, forgets it here, and starts over
+  /// as a fresh guest.
+  Future<void> deleteAccount() async {
+    await _api.deleteMe();
+    await _store.clearTokens();
+    await _store.clearGuest();
+    await bootstrap();
+  }
+
   /// Signs out and starts over as a fresh guest.
   Future<void> logout() async {
     await _store.clearTokens();

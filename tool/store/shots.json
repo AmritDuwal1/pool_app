@@ -1,0 +1,21 @@
+{
+  "_comment": "Store screenshots, in order. phone/tablet name raw captures in store/raw/<device>/ (burst-N-MM.png are frames taken while a shot plays out). Wrap words in *stars* to colour them gold.",
+  "tagline": "Pool, *sharpened.*",
+  "features": "Online matches  ·  Three computer levels  ·  Pass & play",
+  "hero": {"phone": "table.png", "tablet": "table.png"},
+  "action": {"phone": "table.png", "tablet": "table.png"},
+  "shots": [
+    {"id": "01-break", "phone": "table.png", "tablet": "table.png",
+     "title": "Break like you *mean it*", "subtitle": "Real pool physics on every bank and spin"},
+    {"id": "02-aim", "phone": "burst-2-01.png", "tablet": "burst-3-01.png",
+     "title": "Line up the *perfect shot*", "subtitle": "Aim guides, cue-ball spin and a pull-back power stroke"},
+    {"id": "03-online", "phone": "lobby.png", "tablet": "lobby.png",
+     "title": "Play online *for coins*", "subtitle": "Climb from Corner Hall to the Velvet Room"},
+    {"id": "04-computer", "phone": "pick-level.png", "tablet": "pick-level.png",
+     "title": "Rookie, Hustler *or Shark*", "subtitle": "Take on the computer offline at three skill levels"},
+    {"id": "05-cues", "phone": "cues.png", "tablet": "cues.png",
+     "title": "Collect *better cues*", "subtitle": "Every cue has its own power, aim and spin"},
+    {"id": "06-daily", "phone": "daily.png", "tablet": "daily.png",
+     "title": "Rewards *every day*", "subtitle": "Keep your streak going and the coins grow"}
+  ]
+}

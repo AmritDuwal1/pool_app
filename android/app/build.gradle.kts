@@ -57,6 +57,16 @@ android {
     }
 }
 
+// A store upload must never carry the debug key: refuse to build a release
+// App Bundle without key.properties (`flutter run --release` still works).
+tasks.matching { it.name == "bundleRelease" }.configureEach {
+    doFirst {
+        if (!hasReleaseKey) {
+            throw GradleException("android/key.properties is missing: release App Bundles must be signed with the upload key (see app/README.md).")
+        }
+    }
+}
+
 kotlin {
     compilerOptions {
         jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17

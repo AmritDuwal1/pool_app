@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../config.dart';
 import '../core/theme.dart';
 import '../core/widgets.dart';
+import '../game/widgets/dialogs.dart' show confirmDialog;
+import '../services/api.dart' show ApiException;
 import '../services/audio.dart';
 import '../state/providers.dart';
 import '../state/settings.dart';
@@ -73,9 +76,8 @@ class SettingsScreen extends ConsumerWidget {
                       const SizedBox(width: 14),
                       Expanded(
                         child: GlassPanel(
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                          child: ListView(
+                            shrinkWrap: true,
                             children: [
                               const _Heading('Account'),
                               if (p == null)
@@ -102,9 +104,27 @@ class SettingsScreen extends ConsumerWidget {
                                       if (context.mounted) showToast(context, 'Signed out');
                                     },
                                   ),
+                                ListTile(
+                                  leading: const Icon(Icons.delete_forever_rounded, color: AppColors.danger),
+                                  title: const Text('Delete account', style: TextStyle(color: AppColors.danger)),
+                                  subtitle: const Text('Permanently erase this account and its data'),
+                                  onTap: () => _deleteAccount(context, ref, p.isGuest),
+                                ),
                               ],
                               const _Heading('About'),
                               ListTile(dense: true, title: const Text(AppConfig.appName), subtitle: Text('Server: ${AppConfig.apiBase}')),
+                              ListTile(
+                                dense: true,
+                                leading: const Icon(Icons.privacy_tip_outlined, color: AppColors.textDim),
+                                title: const Text('Privacy policy'),
+                                onTap: () => _open(AppConfig.privacyUrl),
+                              ),
+                              ListTile(
+                                dense: true,
+                                leading: const Icon(Icons.help_outline_rounded, color: AppColors.textDim),
+                                title: const Text('Support'),
+                                onTap: () => _open(AppConfig.supportUrl),
+                              ),
                             ],
                           ),
                         ),
@@ -118,6 +138,26 @@ class SettingsScreen extends ConsumerWidget {
         ),
       ),
     );
+  }
+}
+
+Future<void> _open(String url) => launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
+
+Future<void> _deleteAccount(BuildContext context, WidgetRef ref, bool guest) async {
+  final ok = await confirmDialog(
+    context,
+    title: 'Delete your account?',
+    message:
+        'This permanently erases your account: your name${guest ? '' : ', email'}, coins, cues, rating and stats. '
+        'If you are in a match, you concede it. This cannot be undone.',
+    confirm: 'Delete forever',
+  );
+  if (!ok || !context.mounted) return;
+  try {
+    await ref.read(authProvider.notifier).deleteAccount();
+    if (context.mounted) showToast(context, 'Your account was deleted');
+  } on ApiException catch (e) {
+    if (context.mounted) showToast(context, e.message, error: true);
   }
 }
 

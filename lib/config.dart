@@ -10,6 +10,10 @@ abstract final class AppConfig {
   /// `flutter run --dart-define=API_BASE=http://192.168.1.121:8000`
   static const apiBase = String.fromEnvironment('API_BASE', defaultValue: 'https://cuerift.amritduwal.com.np');
 
+  static const siteBase = 'https://cuerift.amritduwal.com.np';
+  static const privacyUrl = '$siteBase/privacy';
+  static const supportUrl = '$siteBase/support';
+
   static String get wsBase => apiBase.replaceFirst(RegExp(r'^http'), 'ws');
 
   /// Seconds the matchmaking screen waits before suggesting a computer game.
