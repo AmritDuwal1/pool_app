@@ -48,34 +48,44 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
                 opacity: v,
                 child: Transform.translate(offset: Offset(0, 10 * (1 - v)), child: child),
               ),
-              child: Center(
-                child: Padding(
-                  padding: const EdgeInsets.only(top: 104 + 2 * 24),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      ShaderMask(
-                        shaderCallback: (r) => AppColors.goldGradient.createShader(r),
-                        child: Text(
-                          AppConfig.appName.toUpperCase(),
-                          style: const TextStyle(fontSize: 30, fontWeight: FontWeight.w900, letterSpacing: 6, color: Colors.white),
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      const Text(
-                        '8-BALL  ·  ONLINE',
-                        style: TextStyle(color: AppColors.textDim, letterSpacing: 4, fontWeight: FontWeight.w700),
-                      ),
-                      const SizedBox(height: 18),
-                      const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.4, color: AppColors.gold)),
-                    ],
-                  ),
+              // Pinned just under the mark (centre + half its size + a gap),
+              // whatever the text's own height.
+              child: LayoutBuilder(
+                builder: (context, box) => Stack(
+                  children: [Positioned(top: box.maxHeight / 2 + 104 / 2 + 22, left: 0, right: 0, child: const _Title())],
                 ),
               ),
             ),
           ),
         ],
       ),
+    );
+  }
+}
+
+class _Title extends StatelessWidget {
+  const _Title();
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        ShaderMask(
+          shaderCallback: (r) => AppColors.goldGradient.createShader(r),
+          child: Text(
+            AppConfig.appName.toUpperCase(),
+            style: TextStyle(fontSize: 30, fontWeight: FontWeight.w900, letterSpacing: 6, color: Colors.white),
+          ),
+        ),
+        SizedBox(height: 4),
+        Text(
+          '8-BALL  ·  ONLINE',
+          style: TextStyle(color: AppColors.textDim, letterSpacing: 4, fontWeight: FontWeight.w700),
+        ),
+        SizedBox(height: 18),
+        SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.4, color: AppColors.gold)),
+      ],
     );
   }
 }
