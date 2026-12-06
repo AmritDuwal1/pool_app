@@ -45,7 +45,7 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
       await ref.read(authProvider.notifier).register(_regName.text.trim(), _regEmail.text.trim(), _regPass.text);
       if (!mounted) return;
       showToast(context, 'Account created. Your progress is safe.');
-      context.pop();
+      context.canPop() ? context.pop() : context.go('/profile');
     } on ApiException catch (e) {
       if (mounted) showToast(context, e.message, error: true);
     } finally {

@@ -106,13 +106,23 @@ class _MatchmakingScreenState extends ConsumerState<MatchmakingScreen> {
     if (_leaving || !mounted) return;
     _leaving = true;
     showToast(context, message, error: true);
-    context.pop();
+    _leave();
+  }
+
+  /// Back to wherever we came from; the lobby when this screen replaced the
+  /// stack (e.g. "New match" from a result).
+  void _leave() {
+    if (context.canPop()) {
+      context.pop();
+    } else {
+      context.go('/lobby');
+    }
   }
 
   void _cancel() {
     _leaving = true;
     _socket?.send({'type': 'queue.leave'});
-    context.pop();
+    _leave();
   }
 
   @override

@@ -5,8 +5,9 @@
 /// Android emulators reach the host machine at `http://10.0.2.2:8000`.
 abstract final class AppConfig {
   static const appName = 'CueRift';
-  // static const apiBase = String.fromEnvironment('API_BASE', defaultValue: 'http://localhost:8000');
-  static const apiBase = String.fromEnvironment('API_BASE', defaultValue: 'http://192.168.1.121:8000');
+  /// The live server. For a local one:
+  /// `flutter run --dart-define=API_BASE=http://192.168.1.121:8000`
+  static const apiBase = String.fromEnvironment('API_BASE', defaultValue: 'https://cuerift.amritduwal.com.np');
 
   static String get wsBase => apiBase.replaceFirst(RegExp(r'^http'), 'ws');
 

@@ -16,6 +16,9 @@ class ProfileScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final p = ref.watch(profileProvider);
     return Scaffold(
+      // The rename dialog brings up the keyboard; the page behind it must not
+      // squeeze into the space that is left.
+      resizeToAvoidBottomInset: false,
       body: AppBackground(
         child: SafeArea(
           child: Column(
@@ -81,25 +84,10 @@ class _IdentityPanel extends ConsumerWidget {
   }
 
   Future<void> _rename(BuildContext context, WidgetRef ref) async {
-    final ctl = TextEditingController(text: p.username);
     final name = await showDialog<String>(
       context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Change name'),
-        content: TextField(
-          controller: ctl,
-          autofocus: true,
-          maxLength: 20,
-          decoration: const InputDecoration(helperText: '3-20 letters, digits or _'),
-          onSubmitted: (v) => Navigator.pop(context, v.trim()),
-        ),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
-          TextButton(onPressed: () => Navigator.pop(context, ctl.text.trim()), child: const Text('Save')),
-        ],
-      ),
+      builder: (_) => _RenameDialog(initial: p.username),
     );
-    ctl.dispose();
     if (name == null || name.isEmpty || name == p.username) return;
     try {
       await ref.read(authProvider.notifier).updateProfile({'username': name});
@@ -192,6 +180,57 @@ class _IdentityPanel extends ConsumerWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// Owns its text controller, so it is disposed only after the dialog's
+/// closing animation has finished using it.
+class _RenameDialog extends StatefulWidget {
+  const _RenameDialog({required this.initial});
+  final String initial;
+
+  @override
+  State<_RenameDialog> createState() => _RenameDialogState();
+}
+
+class _RenameDialogState extends State<_RenameDialog> {
+  late final _ctl = TextEditingController(text: widget.initial);
+
+  @override
+  void dispose() {
+    _ctl.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    // Landscape with the keyboard up leaves little height: keep the dialog
+    // compact, and let it scroll rather than squash the text field.
+    return AlertDialog(
+      scrollable: true,
+      insetPadding: const EdgeInsets.symmetric(horizontal: 40, vertical: 12),
+      titlePadding: const EdgeInsets.fromLTRB(24, 18, 24, 0),
+      contentPadding: const EdgeInsets.fromLTRB(24, 12, 24, 0),
+      actionsPadding: const EdgeInsets.fromLTRB(16, 4, 16, 10),
+      title: const Text('Change name'),
+      content: SizedBox(
+        width: 360,
+        child: TextField(
+          controller: _ctl,
+          autofocus: true,
+          maxLength: 20,
+          textInputAction: TextInputAction.done,
+          autocorrect: false,
+          enableSuggestions: false,
+          decoration: const InputDecoration(hintText: 'Your name', helperText: '3-20 letters, digits or _'),
+          onSubmitted: (v) => Navigator.pop(context, v.trim()),
+        ),
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
+        TextButton(onPressed: () => Navigator.pop(context, _ctl.text.trim()), child: const Text('Save')),
+      ],
     );
   }
 }
