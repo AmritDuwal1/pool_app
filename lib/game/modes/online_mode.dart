@@ -188,8 +188,16 @@ class OnlineMode {
     c.setTurnTimer(Duration(milliseconds: (st['turn_time_left_ms'] as num).toInt()), (st['turn_seconds'] as num?)?.toDouble() ?? 30);
     if (first) {
       final breaker = c.nameOf(rules.current);
+      final vsBot = c.seats.any((s) => s.isAi);
       if (rules.phase == Phase.breakShot && rules.shotNumber == 0) {
-        c.showBanner(GameBanner(breaker == 'You' ? 'You break' : '$breaker breaks', sub: 'Good luck!'));
+        c.showBanner(
+          GameBanner(
+            breaker == 'You' ? 'You break' : '$breaker breaks',
+            sub: vsBot ? 'Bot match: normal stakes, no rating change' : 'Good luck!',
+          ),
+        );
+      } else if (vsBot) {
+        c.showBanner(GameBanner('Playing the CueRift bot', sub: 'Normal stakes, no rating change'));
       }
     }
   }

@@ -9,6 +9,7 @@ import '../config.dart';
 import '../core/format.dart';
 import '../core/theme.dart';
 import '../core/widgets.dart';
+import '../game/widgets/hud.dart' show BotTag;
 import '../models/models.dart';
 import '../services/lobby_socket.dart';
 import '../services/socket.dart';
@@ -32,6 +33,9 @@ class _MatchmakingScreenState extends ConsumerState<MatchmakingScreen> {
   int _seconds = 0;
   int _avatar = 0;
   String _status = 'Connecting...';
+  // Seconds after which the server seats a CueRift bot (null: it won't).
+  double? _botAfter;
+  bool _botFound = false;
   bool _leaving = false;
 
   @override
@@ -65,11 +69,26 @@ class _MatchmakingScreenState extends ConsumerState<MatchmakingScreen> {
           _socket?.send({'type': 'queue.join', 'tier': widget.tierSlug});
         }
       case 'queue.joined':
-        setState(() => _status = 'Finding an opponent...');
+        setState(() {
+          _status = 'Finding an opponent...';
+          _botAfter = (m['bot_after'] as num?)?.toDouble();
+        });
       case 'match.found':
         HapticFeedback.mediumImpact();
-        setState(() => _status = 'Opponent found!');
-        _go(m['match_id'] as String);
+        final matchId = m['match_id'] as String;
+        if (m['bot'] == true) {
+          // Say so before the table opens: the bot is never passed off as a person.
+          setState(() {
+            _botFound = true;
+            _status = 'No players free. Matched with a CueRift bot';
+          });
+          Future.delayed(const Duration(milliseconds: 1600), () {
+            if (mounted) _go(matchId);
+          });
+        } else {
+          setState(() => _status = 'Opponent found!');
+          _go(matchId);
+        }
       case 'error':
         _fail((m['message'] as String?) ?? 'Matchmaking failed.');
     }
@@ -111,7 +130,9 @@ class _MatchmakingScreenState extends ConsumerState<MatchmakingScreen> {
     final me = ref.watch(profileProvider);
     final tiers = ref.watch(tablesProvider).value ?? const <TableTier>[];
     final tier = tiers.where((t) => t.slug == widget.tierSlug).firstOrNull;
-    final patience = _seconds >= AppConfig.matchmakingPatience;
+    // With a server bot coming, the offline fallback button is not needed.
+    final patience = _botAfter == null && _seconds >= AppConfig.matchmakingPatience;
+    final botSoon = _botAfter != null && !_botFound && _seconds >= (_botAfter! * 0.5).ceil();
     return Scaffold(
       body: AppBackground(
         child: SafeArea(
@@ -136,11 +157,25 @@ class _MatchmakingScreenState extends ConsumerState<MatchmakingScreen> {
                         style: TextStyle(fontSize: 30, fontWeight: FontWeight.w900, color: AppColors.gold),
                       ),
                     ),
-                    _Seat(avatar: avatarKeys[_avatar], name: '?', level: null, searching: true),
+                    _botFound
+                        ? const _Seat(avatar: 'a8', name: 'CueRift Bot', level: null, bot: true)
+                        : _Seat(avatar: avatarKeys[_avatar], name: '?', level: null, searching: true),
                   ],
                 ),
                 const SizedBox(height: 18),
-                Text(_status, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+                Text(
+                  _status,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+                ),
+                if (botSoon)
+                  const Padding(
+                    padding: EdgeInsets.only(top: 4),
+                    child: Text(
+                      'If nobody joins soon, a CueRift bot will take the seat.',
+                      style: TextStyle(color: AppColors.textDim, fontSize: 12.5),
+                    ),
+                  ),
                 const SizedBox(height: 4),
                 Text(
                   formatCountdown(Duration(seconds: _seconds)),
@@ -167,7 +202,7 @@ class _MatchmakingScreenState extends ConsumerState<MatchmakingScreen> {
                 Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    GhostButton(label: 'Cancel', icon: Icons.close_rounded, onPressed: _cancel),
+                    if (!_botFound) GhostButton(label: 'Cancel', icon: Icons.close_rounded, onPressed: _cancel),
                     if (patience) ...[
                       const SizedBox(width: 12),
                       GoldButton(
@@ -192,11 +227,12 @@ class _MatchmakingScreenState extends ConsumerState<MatchmakingScreen> {
 }
 
 class _Seat extends StatelessWidget {
-  const _Seat({required this.avatar, required this.name, required this.level, this.searching = false});
+  const _Seat({required this.avatar, required this.name, required this.level, this.searching = false, this.bot = false});
   final String avatar;
   final String name;
   final int? level;
   final bool searching;
+  final bool bot;
 
   @override
   Widget build(BuildContext context) {
@@ -205,7 +241,13 @@ class _Seat extends StatelessWidget {
         Stack(
           alignment: Alignment.center,
           children: [
-            PlayerAvatar(avatar: avatar, size: 92, ringColor: searching ? AppColors.stroke : AppColors.gold, dimmed: searching),
+            PlayerAvatar(
+              avatar: avatar,
+              size: 92,
+              ringColor: searching ? AppColors.stroke : AppColors.gold,
+              dimmed: searching,
+              icon: bot ? Icons.smart_toy_rounded : null,
+            ),
             if (searching)
               const SizedBox(width: 100, height: 100, child: CircularProgressIndicator(strokeWidth: 2.5, color: AppColors.gold)),
           ],
@@ -216,6 +258,7 @@ class _Seat extends StatelessWidget {
           children: [
             Text(name, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
             if (level != null) ...[const SizedBox(width: 6), LevelBadge(level: level!)],
+            if (bot) ...[const SizedBox(width: 6), const BotTag()],
           ],
         ),
       ],

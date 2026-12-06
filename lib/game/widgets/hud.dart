@@ -85,6 +85,27 @@ class _CenterInfo extends StatelessWidget {
   }
 }
 
+/// Marks a computer-controlled seat, so nobody mistakes the bot for a person.
+class BotTag extends StatelessWidget {
+  const BotTag({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1.5),
+      decoration: BoxDecoration(
+        color: AppColors.teal.withValues(alpha: 0.18),
+        borderRadius: BorderRadius.circular(5),
+        border: Border.all(color: AppColors.teal.withValues(alpha: 0.6)),
+      ),
+      child: const Text(
+        'BOT',
+        style: TextStyle(fontSize: 9, fontWeight: FontWeight.w900, letterSpacing: 1, color: AppColors.teal),
+      ),
+    );
+  }
+}
+
 class SeatCard extends StatelessWidget {
   const SeatCard({super.key, required this.c, required this.seat, this.mirrored = false});
   final GameController c;
@@ -117,7 +138,11 @@ class SeatCard extends StatelessWidget {
           Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              if (mirrored) ...[LevelBadge(level: info.level, size: 16), const SizedBox(width: 5)],
+              if (mirrored) ...[
+                if (info.isAi) ...[const BotTag(), const SizedBox(width: 4)],
+                LevelBadge(level: info.level, size: 16),
+                const SizedBox(width: 5),
+              ],
               Flexible(
                 child: Text(
                   c.nameOf(seat) == 'You' ? info.name : c.nameOf(seat),
@@ -125,7 +150,11 @@ class SeatCard extends StatelessWidget {
                   style: TextStyle(fontWeight: FontWeight.w800, fontSize: 13.5, color: active ? AppColors.text : AppColors.textDim),
                 ),
               ),
-              if (!mirrored) ...[const SizedBox(width: 5), LevelBadge(level: info.level, size: 16)],
+              if (!mirrored) ...[
+                const SizedBox(width: 5),
+                LevelBadge(level: info.level, size: 16),
+                if (info.isAi) ...[const SizedBox(width: 4), const BotTag()],
+              ],
             ],
           ),
           const SizedBox(height: 4),

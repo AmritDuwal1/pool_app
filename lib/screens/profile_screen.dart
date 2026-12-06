@@ -286,7 +286,7 @@ class _HistoryRow extends StatelessWidget {
             decoration: BoxDecoration(color: m.won ? AppColors.success : AppColors.danger, borderRadius: BorderRadius.circular(3)),
           ),
           const SizedBox(width: 10),
-          PlayerAvatar(avatar: m.opponentAvatar, size: 34),
+          PlayerAvatar(avatar: m.opponentAvatar, size: 34, icon: m.opponentIsBot ? Icons.smart_toy_rounded : null),
           const SizedBox(width: 10),
           Expanded(
             child: Column(

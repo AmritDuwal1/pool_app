@@ -81,6 +81,12 @@ Future<String?> showResultDialog(BuildContext context, GameController c, {requir
                         text: '+${r.xp} XP',
                         good: true,
                       ),
+                      if (r.ratingChange == 0 && c.seats.any((s) => s.isAi))
+                        const _Reward(
+                          icon: Icon(Icons.smart_toy_rounded, size: 18, color: AppColors.textDim),
+                          text: 'Bot match: rating unchanged',
+                          good: true,
+                        ),
                       if (r.ratingChange != 0)
                         _Reward(
                           icon: const Icon(Icons.trending_up_rounded, size: 18, color: AppColors.textDim),

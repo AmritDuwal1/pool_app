@@ -237,6 +237,7 @@ class MatchSummary {
     required this.tier,
     required this.opponentName,
     required this.opponentAvatar,
+    this.opponentIsBot = false,
     required this.won,
     required this.endReason,
     required this.prize,
@@ -249,6 +250,7 @@ class MatchSummary {
   final String? tier;
   final String opponentName;
   final String opponentAvatar;
+  final bool opponentIsBot;
   final bool won;
   final String endReason;
   final int prize;
@@ -263,6 +265,7 @@ class MatchSummary {
       tier: j['tier'] as String?,
       opponentName: (opp['username'] as String?) ?? 'Player',
       opponentAvatar: (opp['avatar'] as String?) ?? 'a1',
+      opponentIsBot: opp['is_bot'] == true,
       won: j['won'] as bool,
       endReason: (j['end_reason'] as String?) ?? '',
       prize: (j['prize'] as num?)?.toInt() ?? 0,

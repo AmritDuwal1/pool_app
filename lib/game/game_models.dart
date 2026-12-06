@@ -74,6 +74,7 @@ class SeatInfo {
       timeBonus: (cue['time_bonus'] as num?)?.toDouble() ?? 0,
       rating: (j['rating'] as num?)?.toInt(),
       userId: (j['id'] as num?)?.toInt(),
+      isAi: j['is_bot'] == true,
     );
   }
 
